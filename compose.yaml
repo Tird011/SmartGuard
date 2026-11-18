@@ -1,0 +1,39 @@
+# SmartGuard-Vision Phase 1.
+#   docker compose build                 build the image (first time: 10-20 min, ~3 GB)
+#   docker compose run --rm tests        run the whole test suite inside the container
+#   docker compose up smartguard         start the app
+# Display, camera and ESP32 differ per host: add ONE of the override files, e.g.
+#   Windows (Docker Desktop):  docker compose -f compose.yaml -f compose.windows.yaml up smartguard
+#   Linux:                     docker compose -f compose.yaml -f compose.linux.yaml up smartguard
+name: smartguard
+
+x-common: &common
+  build: .
+  image: smartguard-vision:1.0
+  environment: &env
+    SG_DATA_DIR: /data
+    SG_HARDWARE: ${SG_HARDWARE:-0}             # 1 when the ESP32 is passed in (Linux)
+    SG_SERIAL_PORT: ${SG_SERIAL_PORT:-AUTO}
+    SG_CAMERA_INDEX: ${SG_CAMERA_INDEX:-0}
+    SG_CAMERA_SOURCE: ${SG_CAMERA_SOURCE:-}    # e.g. http://host.docker.internal:8080/video
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  smartguard:
+    <<: *common
+    container_name: smartguard
+    volumes:
+      - ./models:/app/models:ro                # smartguard_yolov8.pt lives on the host
+      - ./data:/data                           # database, snapshots, reports, settings.json
+    restart: "no"
+
+  tests:
+    <<: *common
+    profiles: ["test"]
+    environment:
+      <<: *env
+      QT_QPA_PLATFORM: offscreen
+      SG_HARDWARE: "0"
+      SG_DATA_DIR: /tmp/sg-test
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"]

@@ -1,0 +1,12 @@
+# Windows 10/11 + Docker Desktop (WSL 2 backend): show the app window through WSLg.
+# Docker Desktop cannot pass USB webcams or COM ports into a container. Use a network
+# camera stream (SG_CAMERA_SOURCE) for video; the ESP32 gate works only in the native app.
+services:
+  smartguard:
+    environment:
+      DISPLAY: ":0"
+      WAYLAND_DISPLAY: wayland-0
+      XDG_RUNTIME_DIR: /mnt/wslg/runtime-dir
+    volumes:
+      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
+      - /run/desktop/mnt/host/wslg:/mnt/wslg

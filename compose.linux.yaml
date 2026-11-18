@@ -1,0 +1,16 @@
+# Linux host (or Docker Engine inside WSL 2 with usbipd-win): X11 display, USB webcam, ESP32.
+# Before starting:  xhost +local:docker
+# Check your device names with:  ls /dev/video* /dev/ttyUSB* /dev/ttyACM*
+services:
+  smartguard:
+    environment:
+      DISPLAY: ${DISPLAY:-:0}
+      SG_HARDWARE: ${SG_HARDWARE:-1}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+    devices:
+      - ${SG_VIDEO_DEVICE:-/dev/video0}:/dev/video0
+      - ${SG_SERIAL_DEVICE:-/dev/ttyUSB0}:/dev/ttyUSB0
+    group_add:
+      - video
+      - dialout

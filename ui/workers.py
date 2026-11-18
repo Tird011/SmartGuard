@@ -45,6 +45,10 @@ class VideoWorker(QThread):
         self._reopen = True
 
     def _open(self):
+        if config.CAMERA_SOURCE:                    # network stream (Docker on Windows, IP camera)
+            cap = cv2.VideoCapture(config.CAMERA_SOURCE)
+            cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+            return cap
         cap = cv2.VideoCapture(self.camera_index, cv2.CAP_DSHOW) if sys.platform == "win32" \
             else cv2.VideoCapture(self.camera_index)
         cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))   # USB cams only do 1080p30 in MJPG
@@ -64,7 +68,8 @@ class VideoWorker(QThread):
             cap = self._open()
             if not cap.isOpened():
                 cap.release()
-                self.camera_state.emit(False, f"Cannot open camera {self.camera_index}. Retrying... "
+                where = config.CAMERA_SOURCE or f"camera {self.camera_index}"
+                self.camera_state.emit(False, f"Cannot open {where}. Retrying... "
                                               "(pick another one in Camera Settings)")
                 self._pause(2.0)
                 continue

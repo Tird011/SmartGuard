@@ -3,7 +3,7 @@ import logging
 import os
 
 from PyQt5.QtCore import QTimer, Qt, pyqtSignal
-from PyQt5.QtGui import QColor, QFont, QImage, QPainter, QPixmap
+from PyQt5.QtGui import QColor, QFont, QIcon, QImage, QPainter, QPixmap
 from PyQt5.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
                              QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
 
@@ -77,6 +77,8 @@ class MainWindow(QMainWindow):
     def __init__(self, hardware=None, detector=None, start_camera=True):
         super().__init__()
         self.setWindowTitle("SmartGuard-Vision")
+        if os.path.isfile(config.LOGO_PATH):
+            self.setWindowIcon(QIcon(config.LOGO_PATH))
         self.resize(1280, 760)
         db.init_db()
 
@@ -120,6 +122,12 @@ class MainWindow(QMainWindow):
         self.video.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
 
         bar = QHBoxLayout()
+        logo = QPixmap(config.LOGO_PATH)
+        if not logo.isNull():
+            mark = QLabel()
+            mark.setPixmap(logo.scaled(36, 36, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            mark.setToolTip("SmartGuard-Vision")
+            bar.addWidget(mark)
         bar.addWidget(button("Check Records", "", self._show_audit))
         bar.addWidget(button("Manual Entry", "", self._manual_new))
         bar.addWidget(button("Camera Settings", "", self._camera_settings))

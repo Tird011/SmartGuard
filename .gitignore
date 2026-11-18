@@ -18,6 +18,7 @@ logs/
 snapshots/
 .smartguard.db
 settings.json
+data/
 
 # IDE specific
 .vscode/

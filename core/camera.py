@@ -101,7 +101,7 @@ def list_cameras(in_use: Optional[int] = None, current_frame=None,
 
 # ------------------------------------------------------------ saved choice
 def settings_path() -> str:
-    return os.getenv("SG_SETTINGS_PATH", os.path.join(config.BASE_DIR, "settings.json"))
+    return os.getenv("SG_SETTINGS_PATH", config.SETTINGS_PATH)
 
 
 def _read_settings() -> dict:

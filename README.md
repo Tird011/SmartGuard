@@ -1,4 +1,6 @@
-# SmartGuard-Vision v1.1
+# SmartGuard-Vision - Phase 1 (v1.2)
+
+![SmartGuard-Vision](assets/logo_256.png)
 
 Local-first campus checkpoint monitor: camera + YOLOv8 check uniform / ID lanyard, an ESP32 opens
 the gate, flagged students go to a review queue, and every case ends up in a local SQLite audit log.
@@ -42,11 +44,46 @@ audit table (ui/audit_page.py) -> Save A Copy -> PDF / Excel (core/report.py)
 - `STUDENT_NUMBER_PATTERN`: the student number format (already set to the school IDs: 5-2-4 digits).
 - `SERIAL_PORT` (or env `SG_SERIAL_PORT`), `CAMERA_INDEX`, `WASH_DAY_WEEKDAY`, `CONFIDENCE_THRESHOLD`.
 - `SG_HARDWARE=0` runs without the ESP32.
+- `SG_DATA_DIR` moves the database, snapshots, reports and settings to another folder.
+- `SG_CAMERA_SOURCE` reads a network camera stream (RTSP/HTTP URL) instead of a USB camera.
+- The camera can also be picked inside the app: **Camera Settings**.
 
 ## Model
 
-Train YOLOv8 with exactly three classes: `uniform`, `civilian_wear`, `id_lanyard`. The app checks the
+Trained YOLOv8n with four classes: `uniform`, `civilian_wear`, `id_lanyard`, `person`. Put the weights at `models/smartguard_yolov8.pt`. The app checks the
 class names when it loads the weights.
+
+## Docker (Phase 1 container)
+
+Needs Docker Desktop (Windows) or Docker Engine (Linux). Put the weights in `models/` first.
+
+```
+docker compose build                    # first time 10-20 min, image about 3 GB
+docker compose run --rm tests           # whole test suite inside the container
+```
+
+Run the app (pick the line for your PC):
+
+```
+# Windows + Docker Desktop: window through WSLg
+docker compose -f compose.yaml -f compose.windows.yaml up smartguard
+# Linux: X11 window + USB webcam + ESP32 (run "xhost +local:docker" first)
+docker compose -f compose.yaml -f compose.linux.yaml up smartguard
+```
+
+Database, snapshots, reports and the camera choice are saved in `./data` on the host.
+
+What works where:
+
+| | Native Windows (`python main.py`) | Docker Desktop on Windows | Docker on Linux |
+|---|---|---|---|
+| App window, queue, records, export | yes | yes (WSLg) | yes |
+| USB webcam | yes | no: use a network stream, `SG_CAMERA_SOURCE` | yes (`/dev/video0`) |
+| ESP32 gate (USB serial) | yes | no | yes (`/dev/ttyUSB0`) |
+| ID/COR scan | yes | yes (with a camera stream) | yes |
+
+Docker Desktop cannot hand USB devices to a container. For the live checkpoint on Windows,
+run the app natively; use Docker there for the tests and as a reproducible build.
 
 ## Tests
 

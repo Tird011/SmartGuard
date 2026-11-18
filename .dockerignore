@@ -1,0 +1,25 @@
+# keep the build context small: no envs, data, weights or caches
+.git
+.gitignore
+venv/
+.venv/
+env/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.idea/
+*.db
+*.db-*
+*.sqlite3
+snapshots/
+reports/
+data/
+runs/
+settings.json
+models/*.pt
+*.pt
+Dockerfile
+compose*.yaml
+.dockerignore

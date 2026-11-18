@@ -8,9 +8,15 @@ import os
 # --- Base Paths ---
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS_DIR = os.path.join(BASE_DIR, "models")
-DATABASE_PATH = os.getenv("SG_DATABASE_PATH", os.path.join(BASE_DIR, "smartguard.db"))
-SNAPSHOTS_DIR = os.path.join(BASE_DIR, "snapshots")
-REPORTS_DIR = os.path.join(BASE_DIR, "reports")
+ASSETS_DIR = os.path.join(BASE_DIR, "assets")
+LOGO_PATH = os.path.join(ASSETS_DIR, "logo.png")
+# Everything the app writes (database, snapshots, reports, settings.json) lives in DATA_DIR.
+# Default: the project folder. Docker sets SG_DATA_DIR=/data so it survives container rebuilds.
+DATA_DIR = os.getenv("SG_DATA_DIR", BASE_DIR)
+DATABASE_PATH = os.getenv("SG_DATABASE_PATH", os.path.join(DATA_DIR, "smartguard.db"))
+SNAPSHOTS_DIR = os.path.join(DATA_DIR, "snapshots")
+REPORTS_DIR = os.path.join(DATA_DIR, "reports")
+SETTINGS_PATH = os.getenv("SG_SETTINGS_PATH", os.path.join(DATA_DIR, "settings.json"))
 
 for _d in (MODELS_DIR, SNAPSHOTS_DIR, REPORTS_DIR):
     os.makedirs(_d, exist_ok=True)
@@ -32,14 +38,17 @@ VIOLATION_COOLDOWN_SEC = 10        # don't queue duplicate cards for the same pe
 def _saved_camera_index() -> int:
     import json
     try:
-        with open(os.getenv("SG_SETTINGS_PATH", os.path.join(BASE_DIR, "settings.json")),
-                  encoding="utf-8") as f:
+        with open(SETTINGS_PATH, encoding="utf-8") as f:
             return int(json.load(f).get("camera_index", 0))
     except (OSError, ValueError, TypeError, AttributeError):
         return 0
 
 
 CAMERA_INDEX = int(os.getenv("SG_CAMERA_INDEX", "") or _saved_camera_index())
+# Optional: read the camera from a network stream instead of a USB index, e.g.
+# "rtsp://192.168.1.20:8554/cam" or "http://host.docker.internal:8080/video".
+# Used inside Docker on Windows, where USB webcams cannot be passed into the container.
+CAMERA_SOURCE = os.getenv("SG_CAMERA_SOURCE", "")
 FRAME_WIDTH = 1920
 FRAME_HEIGHT = 1080
 
