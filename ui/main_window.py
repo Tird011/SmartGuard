@@ -3,8 +3,8 @@ import logging
 import os
 
 from PyQt5.QtCore import QTimer, Qt, pyqtSignal
-from PyQt5.QtGui import QColor, QFont, QIcon, QImage, QPainter, QPixmap
-from PyQt5.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
+from PyQt5.QtGui import QColor, QFont, QIcon, QImage, QKeySequence, QPainter, QPixmap
+from PyQt5.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QShortcut,
                              QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
 
 from core import camera, config, policy
@@ -132,6 +132,10 @@ class MainWindow(QMainWindow):
         bar.addWidget(button("Manual Entry", "", self._manual_new))
         bar.addWidget(button("Camera Settings", "", self._camera_settings))
         bar.addStretch()
+        self.gate_btn = button("Open Gate  (F2)", "confirm", self.open_gate_manually)
+        self.gate_btn.setToolTip("Open the gate now: false alarm, visitor, emergency. Closes by itself.")
+        bar.addWidget(self.gate_btn)
+        QShortcut(QKeySequence("F2"), page, activated=self.open_gate_manually)
         left = QVBoxLayout()
         left.addWidget(self.video, 1)
         left.addLayout(bar)
@@ -268,6 +272,25 @@ class MainWindow(QMainWindow):
         if dlg.exec_() == QDialog.Accepted:
             self._flash(self.verifier.manual(record_id, *dlg.values()).message)
             self.refresh_queue()
+
+    def open_gate_manually(self):
+        """Guard override: open the gate now (false alarm, visitor, emergency).
+
+        Sends PASS (green LED + gate open); the ESP32 closes the gate again by itself.
+        The student still standing in view is not flagged again straight away.
+        """
+        if not self.gate_btn.isEnabled():
+            return
+        sent = self.hw.grant_access()
+        if sent is False:                       # hardware off or not connected
+            self._flash(f"Gate NOT opened: gate hardware is {self.hw.state}. Check the ESP32 USB cable.", 8000)
+            log.warning("Manual gate open refused: hardware %s", self.hw.state)
+            return
+        self.engine.hold()
+        log.info("Gate opened manually by the guard")
+        self._flash("Gate opened by guard.", 5000)
+        self.gate_btn.setEnabled(False)         # no double presses while the gate is moving
+        QTimer.singleShot(2000, lambda: self.gate_btn.setEnabled(True))
 
     def _camera_settings(self):
         dlg = CameraDialog(self.worker, self)

@@ -1,0 +1,60 @@
+---
+config:
+  layout: elk
+  elk:
+    nodePlacementStrategy: NETWORK_SIMPLEX
+---
+flowchart TB
+  subgraph GATE["1 - Checkpoint hardware"]
+    CAM["USB webcam"]
+    ESP["ESP32 firmware<br/>smartguard_esp32.ino"]
+    OUT["SG90 gate servo<br/>green + red LED, buzzer"]
+  end
+
+  subgraph APP["2 - Desktop app: main.py (PyQt5)"]
+    VW["ui/workers.py<br/>VideoWorker thread"]
+    ENG["core/engine.py<br/>stable verdict + cooldown"]
+    DET["core/detector.py<br/>YOLOv8n: uniform, civilian_wear,<br/>id_lanyard, person"]
+    POL["core/policy.py<br/>today's rules, Wed = wash day"]
+    UI["ui/main_window.py<br/>live feed + review queue"]
+    DLG["ui/dialogs.py<br/>Verify, Scan ID/COR, Manual"]
+    OCR["core/ocr_engine.py<br/>EasyOCR + frame voting"]
+    VER["core/verification.py<br/>Tier 2 scan, Tier 3 manual"]
+    AUD["ui/audit_page.py<br/>records, edit, Save A Copy"]
+    REP["core/report.py<br/>PDF / Excel, verified only"]
+    CDLG["ui/camera_dialog.py +<br/>core/camera.py"]
+    SER["hardware/serial_handler.py<br/>auto COM port, heartbeat"]
+  end
+
+  subgraph DATA["3 - Local data folder (SG_DATA_DIR)"]
+    DB[("smartguard.db<br/>students + records")]
+    SNAP[("snapshots/")]
+    RPT[("reports/")]
+    SET[("settings.json")]
+    MODEL[("models/<br/>smartguard_yolov8.pt")]
+  end
+
+  CAM -->|frames| VW
+  VW --> ENG
+  ENG --> DET
+  ENG --> POL
+  MODEL -.->|weights| DET
+  VW -->|annotated frame| UI
+  ENG -->|"flag: Pending record"| DB
+  ENG -->|"flag: photo"| SNAP
+  ENG -->|"pass / flag"| SER
+  UI -->|"Confirm card"| DLG
+  DLG --> OCR
+  DLG --> VER
+  VER -->|"identify student"| DB
+  VER -->|"open gate"| SER
+  UI -->|"Check Records"| AUD
+  AUD --> DB
+  AUD --> REP
+  REP --> RPT
+  UI -->|"every 10 min: delete Pending older than 5 h"| DB
+  UI -->|"Camera Settings"| CDLG
+  CDLG --> SET
+  CDLG -.->|"switch camera"| VW
+  SER <-->|"USB serial 115200: PASS / WARN / PING"| ESP
+  ESP --> OUT

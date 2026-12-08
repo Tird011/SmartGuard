@@ -207,3 +207,22 @@ def test_camera_settings_lists_and_switches_camera(app, window, monkeypatch, tmp
     camera.save_camera_index(dlg.chosen)
     assert window.worker.camera_index == 1 and window.worker._reopen
     assert camera.saved_camera_index() == 1
+
+
+def test_open_gate_button_sends_pass_and_holds_detection(app, window):
+    window.engine._locked = False
+    window.gate_btn.click()
+    assert window.hw_calls[-1] == "grant"
+    assert window.engine._locked                      # the person in view is not re-flagged at once
+    assert not window.gate_btn.isEnabled()            # short lock against double presses
+    window.open_gate_manually()                       # ignored while locked
+    assert window.hw_calls.count("grant") == 1
+    QTest.qWait(2200)
+    assert window.gate_btn.isEnabled()
+
+
+def test_open_gate_reports_when_hardware_is_offline(app, window, monkeypatch):
+    monkeypatch.setattr(window.hw, "grant_access", lambda: False)
+    window.open_gate_manually()
+    assert "NOT opened" in window.statusBar().currentMessage()
+    assert window.gate_btn.isEnabled()

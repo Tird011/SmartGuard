@@ -1,0 +1,37 @@
+sequenceDiagram
+  autonumber
+  participant S as Student
+  participant C as Camera + VideoWorker
+  participant E as CheckpointEngine
+  participant P as policy
+  participant DB as smartguard.db
+  participant H as SerialHandler / ESP32
+  participant G as Guard (MainWindow)
+  participant O as DocumentOCR + ScanVoter
+
+  S->>C: walks up to the gate
+  C->>E: frame (YOLO every 3rd frame)
+  E->>P: detections
+  P-->>E: auto_pass / flag_queue
+  alt compliant and confident (Tier 1)
+    E->>H: PASS
+    H-->>S: green LED, gate opens 5 s
+  else violation or low confidence
+    E->>DB: Pending record + snapshot
+    E->>H: WARN
+    H-->>S: red LED, beeps
+    DB-->>G: card in Review Queue
+    G->>G: Confirm card
+    alt Tier 2: Scan ID / COR
+      G->>C: pause detection, blur main feed
+      loop until two frames agree
+        C->>O: frame
+        O-->>G: number + name so far
+      end
+      G->>DB: identify (Auto-Verified)
+    else Tier 3: Manual Entry
+      G->>DB: identify (Manual Override)
+    end
+    G->>H: PASS (gate opens)
+  end
+  Note over DB: Pending older than 5 h is deleted.<br/>Save A Copy exports verified records only.
