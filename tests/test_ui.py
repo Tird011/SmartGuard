@@ -9,7 +9,7 @@ from PyQt5.QtTest import QTest
 from PyQt5.QtWidgets import QApplication, QDialog
 
 from core import config
-from core.ocr_engine import OcrResult
+from worker.ocr import OcrResult
 from database import db_manager as db
 from ui.audit_page import AuditPage
 from ui.dialogs import ManualInputDialog, ScanDialog
@@ -190,7 +190,7 @@ def test_scanning_pauses_detection_and_blurs_the_main_feed(app, window):
 
 
 def test_camera_settings_lists_and_switches_camera(app, window, monkeypatch, tmp_path):
-    from core import camera
+    from worker import camera
     from ui.camera_dialog import CameraDialog
     monkeypatch.setenv("SG_SETTINGS_PATH", str(tmp_path / "settings.json"))
     monkeypatch.delenv("SG_CAMERA_INDEX", raising=False)

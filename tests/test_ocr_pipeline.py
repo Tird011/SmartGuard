@@ -1,6 +1,6 @@
 """Plate-reader style OCR pipeline: line rebuilding, OCR-error tolerant parsing, frame voting.
 All names and numbers are invented; the layouts copy the school's ID and COR."""
-from core.ocr_engine import OcrResult, ScanVoter, find_student_number, group_lines, parse_document_text
+from worker.ocr import OcrResult, ScanVoter, find_student_number, group_lines, parse_document_text
 
 
 def box(x0, y0, x1, y1):

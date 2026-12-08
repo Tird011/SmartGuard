@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 
 from core import config
-from core.engine import CheckpointEngine
-from core.ocr_engine import OcrResult
+from worker.engine import CheckpointEngine
+from worker.ocr import OcrResult
 from core.verification import Verifier, validate
 from database import db_manager as db
 

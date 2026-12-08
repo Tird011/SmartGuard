@@ -1,7 +1,8 @@
 """Camera Settings: finding cameras, saving the choice, switching live."""
 import numpy as np
 
-from core import camera, config
+from core import config
+from worker import camera
 
 
 def test_list_cameras_skips_missing_and_does_not_reopen_the_one_in_use(monkeypatch):

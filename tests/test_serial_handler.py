@@ -3,8 +3,8 @@ import time
 import pytest
 import serial
 
-from core import policy
-from hardware import serial_handler as sh
+from worker import policy
+from worker import serial_link as sh
 
 
 class Firmware:

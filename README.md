@@ -1,5 +1,8 @@
 # SmartGuard-Vision - Phase 1 (v1.2)
 
+> Branch `localized-web-version`: the desktop app is being turned into a local web system.
+> The finished desktop app is tagged `v1.0-desktop` (`git checkout v1.0-desktop`).
+
 ![SmartGuard-Vision](assets/logo_256.png)
 
 Local-first campus checkpoint monitor: camera + YOLOv8 check uniform / ID lanyard, an ESP32 opens
@@ -21,21 +24,24 @@ The first document scan downloads the EasyOCR English model, so do one scan whil
 ## Flow
 
 ```
-camera -> core/detector.py (YOLOv8) -> core/policy.py (today's dress code)
-       -> core/engine.py (stable verdict + cooldown)
-            pass : hardware/serial_handler.py -> ESP32 opens gate (Tier 1)
+camera -> worker/inference.py (YOLOv8) -> worker/policy.py (today's dress code)
+       -> worker/engine.py (stable verdict + cooldown)
+            pass : worker/serial_link.py -> ESP32 opens gate (Tier 1)
             flag : snapshot + Pending record (database/db_manager.py) + red LED/buzzer
                    -> review queue card -> Confirm ->
-                        Tier 2: scan ID/COR (core/ocr_engine.py), or
+                        Tier 2: scan ID/COR (worker/ocr.py), or
                         Tier 3: manual form (core/verification.py)
 audit table (ui/audit_page.py) -> Save A Copy -> PDF / Excel (core/report.py)
 ```
 
 | Folder | What is in it |
 |---|---|
-| `core/` | config, policy, detector, engine, OCR, verification, report export |
+| `worker/` | gate-side code, frozen logic: `inference.py` (YOLO), `policy.py`, `engine.py`, `camera.py`, `ocr.py`, `serial_link.py` (ESP32), `events.py` (contract v1) |
+| `core/` | config, verification, report export |
 | `database/` | `db_manager.py`: `students` + `records` tables (names always split, date and time separate) |
-| `hardware/` | `serial_handler.py`: background, auto-reconnecting ESP32 link |
+| `backend/` | FastAPI backend (web version, in progress). `app/schemas/` = contract v1 |
+| `frontend/` | React dashboard (web version, in progress). `src/types.ts` = contract v1 |
+| `docs/adr/` | architecture decisions for the web version |
 | `firmware/` | Arduino sketch for the ESP32 (edit the pin numbers at the top) |
 | `ui/` | PyQt5 window, queue cards, dialogs, audit page |
 

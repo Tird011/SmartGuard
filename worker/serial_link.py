@@ -39,7 +39,8 @@ try:
 except ImportError:  # app still runs, hardware just stays disabled
     serial = list_ports = None
 
-from core import config, policy
+from core import config
+from worker import policy
 
 logger = logging.getLogger(__name__)
 

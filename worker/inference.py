@@ -7,7 +7,7 @@ from typing import Dict, List, Optional
 import cv2
 
 from core import config
-from core.policy import Evaluation
+from worker.policy import Evaluation
 
 log = logging.getLogger(__name__)
 

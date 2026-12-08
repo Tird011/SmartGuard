@@ -8,7 +8,7 @@ from PyQt5.QtWidgets import (QDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdi
                              QSizePolicy, QVBoxLayout)
 
 from core import config
-from core.ocr_engine import OcrResult, ScanVoter
+from worker.ocr import OcrResult, ScanVoter
 from core.verification import validate
 from ui.styles import SCAN_QSS
 from ui.workers import OcrWorker

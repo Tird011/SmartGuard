@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import serial  # noqa: E402
 
-from hardware.serial_handler import find_candidate_ports  # noqa: E402
+from worker.serial_link import find_candidate_ports  # noqa: E402
 
 MENU = {
     "1": ("TEST", "self-test: green, red, beep, gate open, gate close"),

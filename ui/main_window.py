@@ -7,13 +7,14 @@ from PyQt5.QtGui import QColor, QFont, QIcon, QImage, QKeySequence, QPainter, QP
 from PyQt5.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QShortcut,
                              QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
 
-from core import camera, config, policy
-from core.detector import Detector
-from core.engine import EVENT_PASS, CheckpointEngine
-from core.ocr_engine import DocumentOCR
+from core import config
+from worker import camera, policy
+from worker.inference import Detector
+from worker.engine import EVENT_PASS, CheckpointEngine
+from worker.ocr import DocumentOCR
 from core.verification import Verifier
 from database import db_manager as db
-from hardware.serial_handler import get_serial_handler
+from worker.serial_link import get_serial_handler
 from ui.audit_page import AuditPage
 from ui.camera_dialog import CameraDialog
 from ui.dialogs import ManualInputDialog, ScanDialog, VerifyDialog, button

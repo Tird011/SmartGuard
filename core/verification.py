@@ -3,7 +3,7 @@ import re
 from typing import List, NamedTuple, Optional
 
 from core import config
-from core.ocr_engine import OcrResult
+from worker.ocr import OcrResult
 from database import db_manager as db
 
 _NUMBER_OK = re.compile(r"^[A-Za-z0-9][A-Za-z0-9\-]*$")

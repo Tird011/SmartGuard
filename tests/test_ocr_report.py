@@ -1,7 +1,7 @@
 import pytest
 
 from core import report
-from core.ocr_engine import parse_document_text
+from worker.ocr import parse_document_text
 from database import db_manager as db
 
 # Invented people; the layouts and number format follow the school's two ID designs.

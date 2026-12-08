@@ -1,7 +1,7 @@
 from datetime import date
 
 from core import config
-from core import policy as p
+from worker import policy as p
 
 MON, WED = date(2026, 10, 19), date(2026, 10, 21)
 

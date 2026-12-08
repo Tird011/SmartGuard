@@ -3,7 +3,8 @@ from PyQt5.QtCore import QSize, Qt, QThread, pyqtSignal
 from PyQt5.QtGui import QIcon, QPixmap
 from PyQt5.QtWidgets import QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QVBoxLayout
 
-from core import camera, config
+from core import config
+from worker import camera
 from ui.dialogs import button
 from ui.workers import to_qimage
 

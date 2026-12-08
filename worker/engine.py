@@ -11,8 +11,9 @@ import time
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
-from core import config, policy
-from core.detector import crop_to_detections, draw_boxes, save_snapshot
+from core import config
+from worker import policy
+from worker.inference import crop_to_detections, draw_boxes, save_snapshot
 from database import db_manager
 
 log = logging.getLogger(__name__)
